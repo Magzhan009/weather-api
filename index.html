@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <style>
+    body {
+      background: linear-gradient(
+        135deg,
+        rgb(98, 98, 246) 0%,
+        rgb(185, 77, 185) 100%
+      );
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+    .weather-card {
+      background: whitesmoke;
+      padding: 40px;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgb(174, 174, 174);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 30px;
+      font-size: 40px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid rgb(202, 202, 202);
+      border-radius: 10px;
+    }
+    button {
+      padding: 12px 15px;
+      border: 2px solid rgb(202, 202, 202);
+      border-radius: 10px;
+      background-color: rgb(98, 98, 246);
+      color: white;
+      transition: background 0.5s;
+    }
+    button:hover {
+      background: blue;
+    }
+  </style>
+  <body>
+    <div class="weather-card">
+      <h2>Weather</h2>
+
+      <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Write your country" />
+        <button onclick="getWeather()">Search</button>
+      </div>
+
+      <div id="result">
+        <p style="color: #999">Write your country in English</p>
+      </div>
+    </div>
+    <script>
+      async function getWeather() {
+        const city = document.getElementById("cityInput").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!city) {
+          resultDiv.innerHTML = "<p class='error'>Write your country</p>";
+          return;
+        }
+
+        resultDiv.innerHTML = "<p class='loading'>Searching...</p>";
+
+        try {
+          const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1&language=en&format=json`;
+          const geoRes = await fetch(geoUrl);
+          const geoData = await geoRes.json();
+
+          if (!geoData.results) {
+            resultDiv.innerHTML = "<p class='error'>Qala</p>";
+            return;
+          }
+
+          const { latitude, longitude, name, country } = geoData.results[0];
+
+          const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+          const weatherRes = await fetch(weatherUrl);
+          const weatherData = await weatherRes.json();
+
+          const temp = Math.round(weatherData.current_weather.temperature);
+
+          resultDiv.innerHTML = `
+                    <div class="animate">
+                        <p class="city-name"> ${name}, ${country}</p>
+                        <p class="temp">${temp}°C</p>
+                        <p style="color: #555;">Temperature</p>
+                    </div>
+                `;
+        } catch (error) {
+          resultDiv.innerHTML = "<p class='error'>not working</p>";
+        }
+      }
+    </script>
+  </body>
+</html>

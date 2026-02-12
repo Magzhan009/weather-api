@@ -1,0 +1,2 @@
+https://geocoding-api.open-meteo.com/v1/search?name=berlin&count=1&language=en&format=json
+https://api.open-meteo.com/v1/forecast?latitude=latitude&longitude=longtitude&current_weather=true
